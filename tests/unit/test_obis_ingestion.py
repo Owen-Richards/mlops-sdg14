@@ -3,6 +3,7 @@ Unit tests for OBIS data ingestion
 """
 
 import pytest
+import requests
 import requests_mock
 from unittest.mock import Mock, patch
 from src.data.ingestion import OBISDataIngester, DataValidator
