@@ -1,85 +1,47 @@
-# Marine Ecosystem Health & Species Presence Prediction Platform
+# Marine Data Ingestion
 
-## 🌊 SDG 14: Life Below Water - MLOps Project
+Python clients that collect ocean and species data from public scientific sources, as a first step toward predicting where marine species occur. The project relates to [UN Sustainable Development Goal 14: Life Below Water](https://sdgs.un.org/goals/goal14).
 
-A production-grade MLOps platform for predicting marine ecosystem health and species presence using satellite imagery, ocean physics data, and in-situ sensor measurements.
+## Status
 
-## Project Overview
+Only the ingestion layer is built. Feature engineering, model training, and serving were planned but not started, so there is no trained model here.
 
-This platform combines multiple data sources to predict:
-- Marine species presence and distribution
-- Sea surface temperature forecasts
-- Ecosystem health indicators
-- Early warning for harmful algal blooms
+## Data sources
 
-## Architecture
+| Source | Data |
+|--------|------|
+| [OBIS](https://obis.org) | Species occurrence records |
+| [GBIF](https://www.gbif.org) | Species occurrence records |
+| [NOAA NDBC](https://www.ndbc.noaa.gov) | Buoy measurements |
+| ERDDAP | Dataset search |
 
+`src/data/ingestion_simple.py` covers these four sources. `src/data/ingestion.py` is a larger, more experimental version that adds Argo floats, satellite products, EMODnet, and others. Not all of those have been checked against the live services.
+
+## Usage
+
+```bash
+git clone https://github.com/Owen-Richards/mlops-sdg14.git
+cd mlops-sdg14
+pip install requests pandas xarray netCDF4
 ```
-Data Sources → Ingestion → Feature Store → Training → Model Serving → Monitoring
+
+```python
+from src.data.ingestion_simple import NOAABuoyIngester
+
+# Recent observations from buoy 46042 in Monterey Bay
+df = NOAABuoyIngester().get_buoy_data("46042")
+print(df.head())
 ```
 
-### Data Sources
-- **Satellite Imagery**: Sentinel-2/3, MODIS chlorophyll & turbidity
-- **Ocean Physics**: NOAA OSTIA SST, CMEMS currents/salinity
-- **In-situ Sensors**: Argo floats, NOAA Buoy network
-- **Species Data**: OBIS API, iNaturalist exports
-- **Bathymetry**: SRTM30 + GEBCO elevation data
+`notebooks/01_data_ingestion.ipynb` walks through the sources.
 
-### Technology Stack
-- **Data Processing**: Python, Pandas, Google Earth Engine SDK
-- **Feature Store**: Feast on Kubernetes
-- **Training**: Kubeflow Pipelines, MLflow
-- **Model Serving**: Seldon Core
-- **Monitoring**: Prometheus, Grafana, Evidently
-- **Infrastructure**: Terraform, Kubernetes
-- **CI/CD**: GitHub Actions, Argo CD
+## Tests
 
-## Getting Started
-
-1. **Environment Setup**
-   ```bash
-   cd notebooks
-   pip install -r requirements.txt
-   ```
-
-2. **Data Exploration**
-   - Start with `01_data_exploration.ipynb`
-   - Explore satellite imagery in `02_satellite_data.ipynb`
-   - Analyze ocean physics in `03_ocean_physics.ipynb`
-
-3. **Feature Engineering**
-   ```bash
-   cd src/features
-   python feature_definitions.py
-   ```
-
-4. **Model Training**
-   ```bash
-   cd pipelines
-   kfp run --pipeline training_pipeline.yaml
-   ```
-
-## Project Structure
-
-```
-mlops-sdg14/
-├── data/                      # Raw and processed data
-├── notebooks/                 # Jupyter notebooks for exploration
-├── src/                       # Source code
-│   ├── data/                 # Data ingestion modules
-│   ├── features/             # Feature engineering
-│   ├── models/               # Model definitions
-│   └── api/                  # API endpoints
-├── pipelines/                # Kubeflow pipeline definitions
-├── infrastructure/           # Terraform and K8s manifests
-├── monitoring/               # Grafana dashboards and alerts
-└── docker/                   # Docker configurations
+```bash
+pip install pytest pytest-cov requests-mock
+pytest tests
 ```
 
 ## License
 
-MIT License - See LICENSE file for details.
-
-## Contributing
-
-Please see CONTRIBUTING.md for guidelines.
+[MIT](LICENSE)

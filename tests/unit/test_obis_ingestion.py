@@ -8,6 +8,13 @@ from unittest.mock import Mock, patch
 from src.data.ingestion import OBISDataIngester, DataValidator
 
 
+@pytest.fixture
+def m():
+    """Intercept HTTP requests made during a test."""
+    with requests_mock.Mocker() as mocker:
+        yield mocker
+
+
 class TestOBISDataIngester:
     """Test suite for OBIS data ingestion"""
     
@@ -31,7 +38,6 @@ class TestOBISDataIngester:
         custom_ingester = OBISDataIngester("https://custom.api.url")
         assert custom_ingester.base_url == "https://custom.api.url"
     
-    @requests_mock.Mocker()
     def test_get_species_occurrences_success(self, m):
         """Test successful species occurrence retrieval"""
         # Mock response data
@@ -76,7 +82,6 @@ class TestOBISDataIngester:
         assert 'enddate' in request.qs
         assert 'size' in request.qs
     
-    @requests_mock.Mocker()
     def test_get_species_occurrences_api_error(self, m):
         """Test API error handling"""
         # Mock API error
@@ -92,7 +97,6 @@ class TestOBISDataIngester:
         # Should return empty list on error
         assert result == []
     
-    @requests_mock.Mocker()
     def test_get_species_occurrences_timeout(self, m):
         """Test timeout handling"""
         # Mock timeout
@@ -127,7 +131,7 @@ class TestOBISDataIngester:
             assert str(self.test_region['east']) in geometry
             assert str(self.test_region['south']) in geometry
             assert str(self.test_region['north']) in geometry
-            assert 'POLYGON' in geometry
+            assert 'polygon' in geometry.lower()
 
 
 class TestDataValidator:
